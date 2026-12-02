@@ -1,0 +1,28 @@
+<fieldset class="sensitivity">
+  <legend>보안 단계 <small>단계가 높을수록 허용 범위가 좁아집니다</small></legend>
+  <div class="choices">
+  {% for lv in levels %}
+  <label class="choice lv-{{ lv.level }}">
+    <input type="radio" name="scan_sensitivity" value="{{ lv.level }}" {% if lv.default %}checked{% endif %}>
+    <span class="choice-body">
+      <strong>{{ lv.level|capitalize }}{% if lv.default %} <em>기본</em>{% endif %}</strong>
+      <span>{{ lv.help }}</span>
+      {% if lv.false_positive_warning %}<span class="warn">주의: 약한 신호까지 반영하므로 오탐 가능성이 높아집니다.</span>{% endif %}
+    </span>
+  </label>
+  {% endfor %}
+  </div>
+  <details class="policy">
+    <summary>단계별 허용 · 차단 표 보기</summary>
+    <table class="matrix">
+      <tr><th>항목</th>{% for lv in levels %}<th>{{ lv.level|capitalize }}</th>{% endfor %}</tr>
+      {% for item in levels[0]["items"] %}
+      {% set i = loop.index0 %}
+      <tr><td>{{ item.text }}</td>
+        {% for lv in levels %}{% if lv["items"][i].blocked %}<td class="no">✖ 차단</td>{% else %}<td class="yes">✔ 허용</td>{% endif %}{% endfor %}</tr>
+      {% endfor %}
+    </table>
+    <p class="hint">형식 검증, 크기·픽셀·프레임 제한, 백신 엔진 검사는 모든 단계에서 똑같이 수행합니다. 낮은 단계는 검사를 생략하는 것이 아니라
+      검사 결과가 나쁜 파일도 경고와 함께 받아들인다는 뜻입니다. 차단된 파일은 서버에 저장하지 않고 검사 기록만 남깁니다.</p>
+  </details>
+</fieldset>

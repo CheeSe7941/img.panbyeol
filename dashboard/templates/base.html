@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ project }}{% block title %}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="logo">◈</span> {{ project }}</a>
+    <nav><a href="/">이미지 검사</a><a href="/samples">예시 샘플</a><a href="/uploads">업로드 이력</a><a href="/evaluation">성능 평가</a></nav>
+  </div>
+</header>
+<main class="wrap">
+{% block content %}{% endblock %}
+</main>
+<footer class="wrap">
+  판정은 설치된 엔진·규칙과 프로젝트 초기 휴리스틱의 범위 안에서만 유효합니다.
+  ‘안전’은 해당 검사 범위에서 이상을 발견하지 못했다는 뜻이며 절대적인 무해성 보증이 아닙니다.
+  미지의 악성코드까지 탐지한다고 보장하지 않습니다.
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

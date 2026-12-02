@@ -1,0 +1,35 @@
+{# 검사 과정 표. 필요한 변수: report(analysis_steps 결과) #}
+<section class="steps">
+  <h3>검사 과정 — 무엇을 검사했고 무엇이 발견되었나</h3>
+  <p class="steps-summary">
+    검사 항목 {{ report.summary.total }}개 중
+    <span class="st st-found">발견 {{ report.summary.found }}</span>
+    <span class="st st-clean">이상 없음 {{ report.summary.clean }}</span>
+    <span class="st st-na">적용 불가·제한 {{ report.summary.na }}</span>
+    {% if report.summary.skipped %}<span class="st st-skipped">수행 못 함 {{ report.summary.skipped }}</span>{% endif %}
+  </p>
+  {% for s in report.steps %}
+  <div class="step step-{{ s.status }}">
+    <div class="step-head">
+      <span class="step-no">{{ loop.index }}</span>
+      <span class="step-name"><strong>{{ s.name }}</strong><small>{{ s.target }}</small></span>
+      <span class="st st-{{ s.status }}">{{ s.label }}</span>
+    </div>
+    <dl>
+      <dt>검사한 내용</dt><dd>{{ s.checked }}</dd>
+      {% if s.found %}
+      <dt>발견된 것</dt>
+      <dd><ul>{% for f in s.found %}<li><strong>{{ f.title }}</strong> <span class="badge">근거 강도 {{ f.strength }}</span><br>{{ f.text }}<br><span class="where">위치: <code>{{ f.location or "-" }}</code></span></li>{% endfor %}</ul></dd>
+      {% endif %}
+      {% if s.action %}<dt>처리</dt><dd>{{ s.action }}</dd>{% endif %}
+      {% if s.tips %}
+      <dt>팁</dt>
+      <dd>{% for t in s.tips %}<div class="tip"><strong>💡 {{ t.title }}</strong>
+        <p><b>왜 취약한가</b> {{ t.why }}</p>
+        <p><b>이렇게 하세요</b> {{ t.do }}</p></div>{% endfor %}</dd>
+      {% endif %}
+      {% for n in s.notes %}<dt>참고</dt><dd>{{ n }}</dd>{% endfor %}
+    </dl>
+  </div>
+  {% endfor %}
+</section>

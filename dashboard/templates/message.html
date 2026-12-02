@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="notice">{{ message }}</p>
+<p><a href="/uploads/{{ upload.id }}">업로드 #{{ upload.id }}로 돌아가기</a></p>
+{% endblock %}

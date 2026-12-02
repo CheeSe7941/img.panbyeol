@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %} — 안전 재생성{% endblock %}
+{% block content %}
+<h1>안전 재생성 결과</h1>
+<p>원본 <a href="/uploads/{{ original.id }}">#{{ original.id }}</a> (보존됨) → 새 파일 <a href="/uploads/{{ output.id }}">#{{ output.id }}</a></p>
+<p>새 파일 재검사: <a href="/scans/{{ scan.id }}"><span class="verdict v-{{ result.risk_severity }}">{{ result.display }}</span></a></p>
+<ul>{% for e in comparison.explanations %}<li>{{ e }}</li>{% endfor %}</ul>
+<h2>원본과 새 파일 비교</h2>
+<table>
+  <tr><th>항목</th><th>결과</th></tr>
+  <tr><td>바이너리</td><td><pre>{{ comparison.binary|pretty }}</pre></td></tr>
+  <tr><td>픽셀 (첫 프레임)</td><td><pre>{{ comparison.pixels|pretty }}</pre></td></tr>
+  <tr><td>프레임 (번호는 0부터)</td><td><pre>{{ comparison.frames|pretty }}</pre></td></tr>
+  <tr><td>제거된 메타데이터</td><td><pre>{{ comparison.metadata_removed|pretty }}</pre></td></tr>
+  <tr><td>Perceptual Hash 거리</td><td>{{ comparison.phash_distance }}</td></tr>
+</table>
+{% if comparison.pixels.comparable %}<img class="preview" src="/compare/diff-map.png?a={{ original.id }}&amp;b={{ output.id }}" alt="픽셀 차이 지도">{% endif %}
+{% endblock %}

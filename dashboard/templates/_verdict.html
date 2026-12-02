@@ -1,0 +1,39 @@
+{# 판정 요약 카드. 필요한 변수: ui(present 결과), file_name #}
+<section class="hero hero-{{ ui.key }}">
+  <div class="hero-icon">{{ ui.icon }}</div>
+  <div class="hero-body">
+    <div class="hero-label">{{ ui.label }} <span class="risk">위험도 {{ ui.risk }}</span></div>
+    <h2>{{ ui.headline }}</h2>
+    <p>{{ ui.summary }}</p>
+    <div class="engines">
+      {% for e in ui.engines %}
+      <span class="chip {% if not e.ok %}chip-bad{% elif e.alert %}chip-alert{% else %}chip-ok{% endif %}">{{ e.name }} · {{ e.text }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% if ui.admission %}
+<section class="admit {% if ui.admission.allowed %}admit-ok{% else %}admit-no{% endif %}">
+  {% if ui.admission.allowed %}
+  <strong>✔ 업로드 허용 — {{ ui.admission.level|capitalize }} 단계 기준 통과</strong>
+  {% else %}
+  <strong>✖ 업로드 차단 — {{ ui.admission.level|capitalize }} 단계에서는 허용되지 않습니다</strong>
+  <ul>{% for r in ui.admission.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+  {% if ui.admission.enforced and not ui.admission.stored %}<p>이 파일은 서버에 저장하지 않았고 검사 기록만 남겼습니다.</p>
+  {% elif ui.admission.enforced %}<p>같은 파일이 이전에 허용되어 이미 저장되어 있거나, 증거 보존을 위해 격리되었습니다.</p>
+  {% else %}<p>재검사·실험실 결과에는 정책을 표시만 합니다. 이미 저장된 파일은 지우지 않습니다.</p>{% endif %}
+  {% endif %}
+</section>
+{% endif %}
+{% if ui.actions %}
+<section class="todo">
+  <h3>해결 방법</h3>
+  {% for a in ui.actions %}
+  <div class="todo-item">
+    <strong>{{ a.title }}</strong>
+    <p>{{ a.text }}</p>
+    {% if a.cmd %}<pre class="cmd">{{ a.cmd }}</pre>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %} — DNA 비교{% endblock %}
+{% block content %}
+<h1>Image DNA 비교: <a href="/uploads/{{ a.id }}">#{{ a.id }}</a> ↔ <a href="/uploads/{{ b.id }}">#{{ b.id }}</a></h1>
+<ul>{% for n in comparison.notes %}<li>{{ n }}</li>{% endfor %}</ul>
+<table>
+  <tr><th>항목</th><th>결과</th></tr>
+  <tr><td>SHA-256 동일</td><td>{{ "예" if comparison.binary_identical else "아니오" }}</td></tr>
+  <tr><td>Perceptual Hash 거리</td><td>{{ comparison.phash_distance }}</td></tr>
+  <tr><td>색상 (Color DNA)</td><td><pre>{{ comparison.color_changed|pretty }}</pre></td></tr>
+  <tr><td>메타데이터 (Metadata DNA)</td><td><pre>{{ comparison.metadata_changed|pretty }}</pre></td></tr>
+  <tr><td>프레임 (Frame DNA, 번호는 0부터)</td><td><pre>{{ comparison.frames|pretty }}</pre></td></tr>
+  <tr><td>픽셀 차이</td><td><pre>{{ pixels|pretty }}</pre></td></tr>
+</table>
+{% if pixels and pixels.comparable %}
+<h2>픽셀 차이 지도</h2>
+<img class="preview" src="/compare/diff-map.png?a={{ a.id }}&amp;b={{ b.id }}" alt="픽셀 차이 지도">
+{% endif %}
+<p class="hint">차이는 변경 사실을 보여 줄 뿐입니다. 변경과 악성은 구분됩니다.</p>
+{% endblock %}

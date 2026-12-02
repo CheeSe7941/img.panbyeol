@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %} — 예시 샘플{% endblock %}
+{% block content %}
+<h1>예시 샘플</h1>
+<p class="notice"><strong>탐지 테스트용 예시는 실제 악성코드가 아닙니다.</strong> 무해한 테스트 문자열·메타데이터·구조 변형만 넣어
+  각 탐지 규칙이 동작하는지 확인하는 파일입니다. 실제 악성 이미지는 만들거나 구하지 않습니다.
+  ‘악성코드 탐지’ 판정은 맨 아래의 EICAR 표준 테스트 파일로 확인합니다.</p>
+
+{% macro card(e) %}
+  <div class="sample sample-{{ e.kind }}">
+    {% if e.kind != "engine_test" and not e.verdict.startswith("비정상") and "truncated" not in e.file and "malformed" not in e.file %}
+    <img class="thumb-lg" src="/samples/file?name={{ e.file|urlencode }}" alt="{{ e.file }}" loading="lazy">
+    {% else %}<div class="thumb-lg none">미리보기 없음</div>{% endif %}
+    <div class="sample-body">
+      <strong>{% if e.technique %}{{ e.technique }} {% endif %}{{ e.file.split("/")[-1] }}</strong>
+      <span class="tag tag-{{ e.kind }}">{% if e.kind == "normal" %}정상 예시{% elif e.kind in ("test_case", "technique") %}탐지 테스트용(무해){% else %}백신 연동 확인{% endif %}</span>
+      <p>{{ e.description }}</p>
+      {% if e.upload_name %}<p class="hint">검사 시 제출 파일명: <code>{{ e.upload_name }}</code></p>{% endif %}
+      <p class="hint">생성 시 판정(Medium): <b>{{ e.verdict }}</b><br>
+        허용: {% for lv in levels %}<span class="{% if e.allowed[lv.level] %}yes{% else %}no{% endif %}">{{ lv.level|capitalize }} {% if e.allowed[lv.level] %}✔{% else %}✖{% endif %}</span> {% endfor %}</p>
+      <form method="post" action="/samples/scan" class="sample-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="name" value="{{ e.file }}">
+        <select name="scan_sensitivity" aria-label="보안 단계">
+          {% for lv in levels %}<option value="{{ lv.level }}" {% if lv.default %}selected{% endif %}>{{ lv.level|capitalize }}</option>{% endfor %}
+        </select>
+        <button type="submit">검사</button>
+        {% if e.kind != "engine_test" %}<a class="btn ghost" href="/samples/file?name={{ e.file|urlencode }}&amp;download=1">내려받기</a>{% endif %}
+      </form>
+    </div>
+  </div>
+{% endmacro %}
+{% if not groups %}
+<p class="empty">예시 파일이 없습니다. 서버에서 <code>.venv/bin/python -m tools.make_samples</code> 를 실행하세요.</p>
+{% endif %}
+{% for title, entries in groups.items() %}
+{% if entries[0].kind == "technique" %}
+{% if loop.first %}<h2>기법별 예시 <small>기법마다 도트 10 · 2D 그림 10 · GIF 10 (제목을 누르면 펼쳐집니다)</small></h2>{% endif %}
+<details class="sgroup">
+  <summary>{{ title }} <small>{{ entries|length }}개 — {{ entries[0].description }}</small></summary>
+  {% for style, items in entries|groupby("style") %}
+  <h3>{{ style }} {{ items|length }}개</h3>
+  <div class="samples">{% for e in items %}{{ card(e) }}{% endfor %}</div>
+  {% endfor %}
+</details>
+{% else %}
+<h2>{{ title }} <small>{{ entries|length }}개</small></h2>
+<div class="samples">{% for e in entries %}{{ card(e) }}{% endfor %}</div>
+{% endif %}
+{% endfor %}
+{% endblock %}

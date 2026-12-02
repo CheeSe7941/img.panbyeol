@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.db
+storage/uploads/
+storage/quarantine/
+reports/private/
+*.pem
+*.key
+
+# 추가: 실행 중 생성되는 산출물
+reports/scan_*.json
+ml/models/*.joblib
+ml/models/*_model_card.json
+.pytest_cache/
+.idea/
+samples/engine_test/

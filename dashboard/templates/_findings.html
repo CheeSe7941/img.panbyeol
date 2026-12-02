@@ -1,0 +1,13 @@
+{% for f in selected %}
+<article class="finding f-{{ f.strength }}">
+  <header>
+    <h4>{{ finding_title(f.finding_type) }}</h4>
+    <span class="badge b-{{ f.strength }}">근거 강도 {{ strength_label(f.strength) }}</span>
+  </header>
+  <p>{{ f.explanation }}</p>
+  <p class="where">위치: <code>{{ f.location or "-" }}</code> · 규칙 <code>{{ f.finding_type }}</code></p>
+  <details><summary>근거 데이터 보기</summary><pre>{{ f.evidence|pretty }}</pre></details>
+</article>
+{% else %}
+<p class="empty">해당 없음</p>
+{% endfor %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %} — 검사 결과{% endblock %}
+{% block content %}
+<h1>검사 결과 <small>(민감도 {{ sensitivity }} · 보안 단계 {{ sensitivity|capitalize }})</small></h1>
+{% if notice %}<p class="notice">{{ notice }}</p>{% endif %}
+{% for o in outcomes %}
+{% set ui = present(o.result.final_verdict, o.result.risk_severity, o.result.engine_results, o.result.hold_reasons, o.result.admission) %}
+<div class="result">
+  <div class="result-head">
+    <h2 class="filename">{{ o.result.file_name }}</h2>
+    <span class="result-links"><a class="btn" href="/scans/{{ o.scan.id }}">상세 보고서 #{{ o.scan.id }}</a>{% if o.upload %} <a class="btn ghost" href="/uploads/{{ o.upload.id }}">업로드 #{{ o.upload.id }}</a>{% endif %}</span>
+  </div>
+  {% if o.duplicate %}<p class="hint">같은 파일(SHA-256 동일)이 이미 등록되어 있습니다(업로드 #{{ o.upload.id }}). 중복은 악성 근거가 아닙니다.</p>{% endif %}
+  {% include "_verdict.html" %}
+  {% set report = analysis_steps(o.result.format, o.result.raw_findings, o.result.dna, o.result.hold_reasons, o.result.engine_results) %}
+  {% include "_steps.html" %}
+</div>
+{% endfor %}
+<p><a class="btn ghost" href="/">← 다른 파일 검사</a></p>
+{% endblock %}

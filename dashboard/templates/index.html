@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="intro">
+  <h1>이미지·GIF 보안 포렌식 검사</h1>
+  <p>PNG · JPG · GIF 파일의 실제 형식, 내부 구조, 픽셀, 메타데이터, GIF 프레임을 분석하고 백신 엔진 결과와 함께 판정합니다.</p>
+</section>
+
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+{% if health %}
+<section class="health">
+  {% for h in health %}
+  <div class="health-item {% if h.ok %}ok{% else %}bad{% endif %}">
+    <strong>{{ h.name }}</strong> <span>{{ h.text }}</span>
+    {% if h.help %}<p>{{ h.help }}</p>{% endif %}
+    {% if h.cmd %}<pre class="cmd">{{ h.cmd }}</pre>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% if not health[0].ok or not health[1].ok %}
+<p class="notice">검사 엔진이 준비되지 않으면 모든 파일이 <strong>분석 보류</strong>로 표시됩니다. 엔진 검사 없이 ‘안전’이라고 판정하지 않기 때문입니다.</p>
+{% endif %}
+{% endif %}
+
+<form method="post" action="/scan" enctype="multipart/form-data" class="card upload">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label class="filepick">
+    <span class="filepick-title">검사할 이미지 선택</span>
+    <span class="hint">PNG · JPG/JPEG · GIF · 한 번에 최대 {{ config.MAX_FILES_PER_REQUEST }}개 · 파일당 {{ config.MAX_FILE_SIZE_MB }}MB 이하</span>
+    <input type="file" name="files" multiple required accept=".png,.jpg,.jpeg,.gif">
+  </label>
+  {% include "_sensitivity.html" %}
+  <button type="submit" class="primary">검사 시작</button>
+</form>
+
+<h2>최근 검사</h2>
+<div class="list">
+  {% for s in scans %}
+  {% set ui = present(s.final_verdict, s.risk_severity) %}
+  <a class="row row-{{ ui.key }}" href="/scans/{{ s.id }}">
+    <span class="row-icon">{{ ui.icon }}</span>
+    <span class="row-main"><strong>{{ s.file_name }}</strong><small>검사 #{{ s.id }} · 민감도 {{ s.scan_sensitivity }} · {{ s.scan_finished_at|shorttime }}</small></span>
+    <span class="pill pill-{{ ui.key }}">{{ s.final_verdict }} / {{ s.risk_severity }}</span>
+  </a>
+  {% else %}
+  <p class="empty">검사 기록이 없습니다.</p>
+  {% endfor %}
+</div>
+{% endblock %}

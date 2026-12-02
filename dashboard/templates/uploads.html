@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %} — 업로드 이력{% endblock %}
+{% block content %}
+<h1>업로드 이력 <small>누적 데이터 · {{ rows|length }}건{% if filtered %} (검색 결과){% endif %}</small></h1>
+{% if notice %}<p class="notice">{{ notice }}</p>{% endif %}
+
+<form method="get" action="/uploads" class="search">
+  <input type="text" name="q" value="{{ q }}" maxlength="200" placeholder="파일명, SHA-256 앞부분, 또는 번호(#12)로 찾기">
+  <select name="verdict_name" aria-label="판정">
+    <option value="">모든 판정</option>
+    {% for v in verdicts %}<option value="{{ v }}" {% if v == verdict_name %}selected{% endif %}>{{ v }}</option>{% endfor %}
+  </select>
+  <select name="fmt" aria-label="형식">
+    <option value="">모든 형식</option>
+    {% for f in formats %}<option value="{{ f }}" {% if f == fmt %}selected{% endif %}>{{ f }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="primary">찾기</button>
+  {% if filtered %}<a class="btn ghost" href="/uploads">전체 보기</a>{% endif %}
+</form>
+
+<form method="post" action="/admin/uploads/delete" data-confirm="선택한 업로드 내역을 삭제할까요? 검사 기록과 저장된 원본이 함께 지워지며 되돌릴 수 없습니다.">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% if rows %}
+  <div class="toolbar">
+    <label class="checkall"><input type="checkbox" data-check-all> 전체 선택</label>
+    <button type="submit" class="danger">선택한 내역 삭제</button>
+    <span class="hint">삭제는 관리자 인증이 필요합니다.</span>
+  </div>
+  {% endif %}
+  <div class="list">
+    {% for u, s in rows %}
+    {% set ui = present(s.final_verdict, s.risk_severity) if s else None %}
+    <div class="row {% if ui %}row-{{ ui.key }}{% endif %}">
+      <input type="checkbox" name="ids" value="{{ u.id }}" aria-label="업로드 #{{ u.id }} 선택">
+      <span class="row-icon">{% if ui %}{{ ui.icon }}{% else %}·{% endif %}</span>
+      <a class="row-main" href="/uploads/{{ u.id }}"><strong>{{ u.original_name }}</strong>
+        <small>#{{ u.id }} · {{ u.format or "알 수 없음" }} · {{ u.size|filesizeformat }} · {{ u.source }} · {{ u.location }} · SHA-256 {{ u.sha256[:12] }}…{% if u.duplicate_of %} (#{{ u.duplicate_of }}와 동일){% endif %}</small></a>
+      {% if s %}<span class="pill pill-{{ ui.key }}">{{ s.final_verdict }} / {{ s.risk_severity }}</span>{% endif %}
+      <button type="submit" name="only" value="{{ u.id }}" class="danger small" data-confirm="업로드 #{{ u.id }} 내역을 삭제할까요? 되돌릴 수 없습니다.">지우기</button>
+    </div>
+    {% else %}
+    <p class="empty">{% if filtered %}조건에 맞는 업로드 내역이 없습니다.{% else %}업로드 기록이 없습니다.{% endif %}</p>
+    {% endfor %}
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %} — 탐지 성능 평가{% endblock %}
+{% block content %}
+<h1>탐지 성능 평가</h1>
+<p class="hint">무해한 변형 탐지 평가, 도트/2D 분류, 정상 패턴 이상 탐지, 악성코드 엔진 연동 확인은 서로 다른 평가이며 따로 집계합니다.
+  분모가 0인 지표는 ‘계산 불가’로 표시합니다. 평가 실행: <code>python -m evaluation.evaluation_runner</code></p>
+<table>
+  <tr><th>실행 ID</th><th>평가 종류</th><th>분할</th><th>TP</th><th>TN</th><th>FP</th><th>FN</th>
+    <th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>FPR</th><th>시각</th></tr>
+  {% for r in rows %}
+  <tr><td><code>{{ r.run_id[:8] }}</code></td><td>{{ r.task }}</td><td>{{ r.dataset_split }}</td>
+    <td>{{ r.TP }}</td><td>{{ r.TN }}</td><td>{{ r.FP }}</td><td>{{ r.FN }}</td>
+    <td>{{ show(r.accuracy) }}</td><td>{{ show(r.precision) }}</td><td>{{ show(r.recall) }}</td>
+    <td>{{ show(r.f1) }}</td><td>{{ show(r.fpr) }}</td><td>{{ r.created_at }}</td></tr>
+  {% else %}
+  <tr><td colspan="13">평가 기록이 없습니다.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
